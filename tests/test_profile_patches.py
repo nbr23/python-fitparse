@@ -88,6 +88,15 @@ class ProfilePatchesTestCase(unittest.TestCase):
         )
         self.assertEqual(message.fields[253].name, 'timestamp')
 
+    def test_patched_session_impact_load_field(self):
+        session = MESSAGE_TYPES[18]
+        impact_load = session.fields[221]
+        self.assertEqual(
+            (impact_load.name, impact_load.type.name, impact_load.scale, impact_load.offset),
+            ('impact_load', 'uint32', None, None),
+        )
+        self.assertEqual(session.fields[253].name, 'timestamp')
+
 
 if __name__ == '__main__':
     unittest.main()
