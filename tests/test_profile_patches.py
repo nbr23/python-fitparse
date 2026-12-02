@@ -73,6 +73,21 @@ class ProfilePatchesTestCase(unittest.TestCase):
         self.assertEqual((deviation.name, deviation.type.name, deviation.units), ('deviation', 'float32', 'C'))
         self.assertEqual(sample.fields[253].name, 'timestamp')
 
+    def test_patched_wrist_temperature_message(self):
+        message = MESSAGE_TYPES[512]
+        self.assertEqual(message.name, 'wrist_temperature')
+        self.assertEqual(set(message.fields), {0, 1, 253})
+
+        start_time = message.fields[0]
+        self.assertEqual((start_time.name, start_time.type.name), ('start_time', 'date_time'))
+
+        temperature = message.fields[1]
+        self.assertEqual(
+            (temperature.name, temperature.type.name, temperature.scale, temperature.units),
+            ('temperature', 'uint16', 1000, 'C'),
+        )
+        self.assertEqual(message.fields[253].name, 'timestamp')
+
 
 if __name__ == '__main__':
     unittest.main()
