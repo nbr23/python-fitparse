@@ -97,6 +97,33 @@ class ProfilePatchesTestCase(unittest.TestCase):
         )
         self.assertEqual(session.fields[253].name, 'timestamp')
 
+    def test_patched_weekly_running_load_message(self):
+        message = MESSAGE_TYPES[486]
+        self.assertEqual(message.name, 'weekly_running_load')
+        expected = {
+            0: ('impact_load', 'uint32', None, ''),
+            1: ('distance', 'uint32', 100, 'm'),
+            2: ('running_tolerance', 'uint32', None, ''),
+            3: ('week', 'uint16', None, ''),
+        }
+        self.assertEqual(set(message.fields), set(expected) | {253})
+        for def_num, (name, base_type, scale, units) in expected.items():
+            field = message.fields[def_num]
+            self.assertEqual((field.name, field.type.name, field.scale, field.units or ''), (name, base_type, scale, units))
+        self.assertEqual(message.fields[253].name, 'timestamp')
+
+    def test_patched_running_tolerance_message(self):
+        message = MESSAGE_TYPES[473]
+        self.assertEqual(message.name, 'running_tolerance')
+        self.assertEqual(set(message.fields), {2, 3, 253})
+
+        distance = message.fields[2]
+        self.assertEqual((distance.name, distance.type.name, distance.scale, distance.units), ('seven_day_distance', 'uint32', None, 'm'))
+
+        tolerance = message.fields[3]
+        self.assertEqual((tolerance.name, tolerance.type.name), ('running_tolerance', 'uint32'))
+        self.assertEqual(message.fields[253].name, 'timestamp')
+
 
 if __name__ == '__main__':
     unittest.main()
